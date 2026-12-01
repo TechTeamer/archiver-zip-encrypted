@@ -47,6 +47,20 @@ jobs:
             echo "no build script — skipping"
           fi
 
+      - name: Remove npm proxy configuration
+        run: |
+          npm config delete proxy
+          npm config delete https-proxy
+
+      - name: Check npm registry connectivity
+        run: |
+          set -euo pipefail
+          echo "DNS lookup:"
+          getent hosts npm.facekom.net
+
+          echo "HTTPS connection:"
+          curl -v --connect-timeout 10 https://npm.facekom.net/
+
       # publishConfig.registry (package.json) routes the publish to npm.facekom.net.
       # The default registry stays npmjs, so the dependency install above is unaffected.
       - name: Publish if version is new
